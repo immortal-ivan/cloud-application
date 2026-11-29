@@ -300,9 +300,14 @@ para("Прогон того же теста на работающем стенд
 code_block(read("out_18_ca_auth01_with_stand.txt"))
 image(render_png("out_18_ca_auth01_with_stand.txt", "shot_18.png"),
       "Рисунок 5. Реальный вывод: CA-AUTH-01 на работающем стенде")
-result("выполнено", "CA-AUTH-01 (негативный сценарий без токена) пройден на реальном стенде. "
-       "Первый прогон без стенда упал с ConnectError, это предусловие, а не дефект авторизации. "
-       "Позитивный сценарий с токеном не реализован: нужен тестовый пользователь и согласованный контракт.")
+para("Позитивный сценарий: вход student01 (роль viewer, учебная учётная запись из README), затем "
+     "GET /auth/me с Bearer-токеном:", bold=True)
+code_block(read("out_21_ca_auth01_positive.txt"))
+image(render_png("out_21_ca_auth01_positive.txt", "shot_21.png"),
+      "Рисунок 10. Реальный вывод: CA-AUTH-01, позитивный сценарий")
+result("выполнено", "CA-AUTH-01 пройден на реальном стенде в двух вариантах: негативный (без токена, 401) и "
+       "позитивный (с токеном, 200 и username student01 без защищённых полей). Первый прогон без стенда упал "
+       "с ConnectError, это предусловие, а не дефект авторизации.")
 
 doc.add_heading("Раздел 5. Изоляция зависимостей и интеграционные тесты", level=3)
 para("Test double (Mock): команда python -m pytest -v test_mock_demo.py", bold=True)
@@ -356,15 +361,19 @@ doc.add_heading("Комплексное практическое задание"
 para("Набор проверок Cloud Application (проект, а не реальный прогон всех пунктов):")
 bullet("Правило валидации статуса (учебная is_valid_status, аналогия с сервисами) — выполнено в test_demo.py.")
 bullet("Негативный API-тест GET /auth/me без токена (CA-AUTH-01) — выполнено на стенде (out_18).")
-bullet("Позитивный API-тест GET /auth/me с действительным токеном — не выполнено: нужен тестовый пользователь "
-       "из scripts/seed.py и подтверждённый контракт.")
-bullet("Интеграционная проверка с тестовой БД или Notification Service — не выполнено полностью: внешний ключ "
-       "проверен напрямую (out_19), но тест через POST /integration/notifications не запускался.")
+bullet("Позитивный API-тест GET /auth/me с действительным токеном — выполнено (test_ca_auth01_positive.py, out_21).")
+bullet("Интеграционная проверка с Notification Service — выполнено на стенде (test_integration_notification.py, out_22): "
+       "POST /integration/notifications вернул 201. Внешний ключ PostgreSQL проверен отдельно (out_19).")
 para("Минимум из двух безопасных демонстраций выполнен (test_demo.py и test_api_demo.py). Для каждого пункта "
-     "указаны исходный сценарий CA-AUTH-01, ожидаемый результат (401 без токена), данные (пустой запрос), "
-     "реальные зависимости (стенд, PostgreSQL) и подменяемые (Mock для Notification Service), способ запуска "
-     "(python -m pytest) и критерий успешности (код 401 и отсутствие защищённых полей).")
-result("частично выполнено", "см. пункты выше.")
+     "указаны исходный сценарий CA-AUTH-01, ожидаемый результат (401 без токена, 200 с токеном), данные "
+     "(учебные учётные записи student01 и admin из README), реальные зависимости (стенд, PostgreSQL, Notification "
+     "Service), способ запуска (python -m pytest) и критерий успешности (код ответа и отсутствие защищённых полей).")
+para("Интеграционный тест POST /integration/notifications (admin, Notification Service через стенд):", bold=True)
+code_block(read("out_22_integration_notification.txt"))
+image(render_png("out_22_integration_notification.txt", "shot_22.png"),
+      "Рисунок 11. Реальный вывод: интеграция с Notification Service")
+result("выполнено", "все пункты комплексного задания выполнены на стенде, кроме проверки через reverse proxy, "
+       "которого в проекте нет.")
 
 # ---------- Итог ----------
 doc.add_heading("4. Итог: что выполнено реально, а что нет", level=2)
@@ -375,17 +384,16 @@ for item in [
     "test_api_demo.py: TestClient, тест 404 (раздел 4, задание 4).",
     "test_mock_demo.py: Mock, изменение сообщения и откат (раздел 5, задание 5).",
     "Проверка внешнего ключа PostgreSQL 18 в контейнере db (раздел 5).",
-    "CA-AUTH-01 негативный тест на работающем стенде Cloud Application (out_18).",
+    "CA-AUTH-01 негативный (401) и позитивный (200) тесты на работающем стенде Cloud Application (out_18, out_21).",
+    "Интеграция POST /integration/notifications с Notification Service через стенд (out_22).",
     "Раздел 6: -q, -x, -k, JUnit XML, состояния passed/failed/skipped/xfailed/error.",
 ]:
     bullet(item)
 para("Не выполнено или выполнено частично:", bold=True)
 for item in [
-    "Позитивный сценарий CA-AUTH-01 с действительным токеном — нужен тестовый пользователь и контракт.",
-    "Проверка через reverse proxy — в проекте не найден настроенный прокси.",
+    "Проверка через reverse proxy — в проекте не найден настроенный прокси (compose.yaml его не содержит).",
     "Раздел 7 (CI) — нет конфигурации GitHub Actions, в GitHub ничего не отправлялось.",
     "Тесты tests/unit и tests/integration — каталоги не созданы в репозитории (проверено прогоном).",
-    "Интеграционный тест через POST /integration/notifications — не запускался.",
     "Загрузка отчёта в репозиторий GitHub — зависит от входа через gh auth login и решения о ветке.",
 ]:
     bullet(item)
