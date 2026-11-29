@@ -1,0 +1,4 @@
+﻿NAME                               IMAGE                   COMMAND                  SERVICE        CREATED              STATUS                        PORTS
+cloud-application-app-1            cloud-application:0.3   "python run.py"          app            About a minute ago   Up About a minute             127.0.0.1:8080->8000/tcp
+cloud-application-db-1             postgres:18             "docker-entrypoint.s…"   db             About a minute ago   Up About a minute (healthy)   5432/tcp
+cloud-application-notification-1   cloud-application:0.3   "python -m uvicorn a…"   notification   About a minute ago   Up About a minute             8000/tcp

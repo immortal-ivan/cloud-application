@@ -1,0 +1,54 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\1\cloud-application\lecture28_pytest\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\1\cloud-application\lecture28_pytest
+plugins: anyio-4.16.0
+collecting ... collected 1 item
+
+test_mock_demo.py::test_notification_call FAILED                         [100%]
+
+================================== FAILURES ===================================
+___________________________ test_notification_call ____________________________
+
+    def test_notification_call():
+        sender = Mock(return_value="accepted")
+        assert notify_created(sender) == "accepted"
+>       sender.assert_called_once_with("Service created")
+
+test_mock_demo.py:11: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py:961: in assert_called_once_with
+    return self.assert_called_with(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Mock id='2005723162544'>, args = ('Service created',), kwargs = {}
+
+    def assert_called_with(self, /, *args, **kwargs):
+        """assert that the last call was made with the specified arguments.
+    
+        Raises an AssertionError if the args and keyword args passed in are
+        different to the last call to the mock."""
+        if self.call_args is None:
+            expected = self._format_mock_call_signature(args, kwargs)
+            actual = 'not called.'
+            error_message = ('expected call not found.\nExpected: %s\n  Actual: %s'
+                    % (expected, actual))
+            raise AssertionError(error_message)
+    
+        def _error_message():
+            msg = self._format_mock_failure_message(args, kwargs)
+            return msg
+        expected = self._call_matcher(_Call((args, kwargs), two=True))
+        actual = self._call_matcher(self.call_args)
+        if actual != expected:
+            cause = expected if isinstance(expected, Exception) else None
+>           raise AssertionError(_error_message()) from cause
+E           AssertionError: expected call not found.
+E           Expected: mock('Service created')
+E             Actual: mock('Service updated')
+
+..\..\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py:949: AssertionError
+=========================== short test summary info ===========================
+FAILED test_mock_demo.py::test_notification_call - AssertionError: expected c...
+============================== 1 failed in 0.11s ==============================

@@ -1,0 +1,20 @@
+﻿BEGIN
+CREATE TABLE
+CREATE TABLE
+INSERT 0 1
+INSERT 0 1
+        step        
+--------------------
+ valid row inserted
+(1 row)
+
+ROLLBACK
+docker : psql:<stdin>:7: ERROR:  insert or update on table "lec28_child" violates foreign key constraint "lec28_child_p
+arent_id_fkey"
+At line:10 char:12
++ "@; $sql | docker compose -f ../compose.yaml exec -T db psql -U postg ...
++            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (psql:<stdin>:7:...parent_id_fkey":String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+DETAIL:  Key (parent_id)=(999) is not present in table "lec28_parent".

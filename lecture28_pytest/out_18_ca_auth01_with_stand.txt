@@ -1,0 +1,10 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\1\cloud-application\lecture28_pytest\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\1\cloud-application\lecture28_pytest
+plugins: anyio-4.16.0
+collecting ... collected 1 item
+
+test_ca_auth01_draft.py::test_ca_auth01_me_without_token_returns_401 PASSED [100%]
+
+============================== 1 passed in 0.36s ==============================

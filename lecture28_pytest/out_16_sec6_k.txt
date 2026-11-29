@@ -1,0 +1,23 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\1\cloud-application\lecture28_pytest\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\1\cloud-application\lecture28_pytest
+plugins: anyio-4.16.0
+collecting ... collected 13 items / 5 deselected / 8 selected
+
+test_demo.py::test_status[running-True] PASSED                           [ 12%]
+test_demo.py::test_status[stopped-True] PASSED                           [ 25%]
+test_demo.py::test_status[unknown-False] PASSED                          [ 37%]
+test_demo.py::test_status[-False] PASSED                                 [ 50%]
+test_demo.py::test_status[None-False] PASSED                             [ 62%]
+test_demo.py::test_status[RUNNING-False] PASSED                          [ 75%]
+test_demo.py::test_sample_status PASSED                                  [ 87%]
+test_api_demo.py::test_status_api PASSED                                 [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\1\cloud-application\lecture28_pytest\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 8 passed, 5 deselected, 1 warning in 0.30s ==================

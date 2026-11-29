@@ -1,0 +1,37 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\1\cloud-application\lecture28_pytest\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\1\cloud-application\lecture28_pytest
+plugins: anyio-4.16.0
+collecting ... collected 5 items
+
+test_states_demo.py::test_passed PASSED                                  [ 20%]
+test_states_demo.py::test_failed FAILED                                  [ 40%]
+test_states_demo.py::test_skipped SKIPPED (стенд не подготовлен (уче...) [ 60%]
+test_states_demo.py::test_xfailed XFAIL (известный дефект (учебный п...) [ 80%]
+test_states_demo.py::test_error_in_fixture ERROR                         [100%]
+
+=================================== ERRORS ====================================
+___________________ ERROR at setup of test_error_in_fixture ___________________
+
+    @pytest.fixture
+    def broken_resource():
+>       raise RuntimeError("не удалось подготовить ресурс")
+E       RuntimeError: не удалось подготовить ресурс
+
+test_states_demo.py:29: RuntimeError
+================================== FAILURES ===================================
+_________________________________ test_failed _________________________________
+
+    def test_failed():
+>       assert "running" == "stopped"
+E       AssertionError: assert 'running' == 'stopped'
+E         
+E         - stopped
+E         + running
+
+test_states_demo.py:14: AssertionError
+=========================== short test summary info ===========================
+FAILED test_states_demo.py::test_failed - AssertionError: assert 'running' ==...
+ERROR test_states_demo.py::test_error_in_fixture - RuntimeError: не удалось п...
+========= 1 failed, 1 passed, 1 skipped, 1 xfailed, 1 error in 0.07s ==========

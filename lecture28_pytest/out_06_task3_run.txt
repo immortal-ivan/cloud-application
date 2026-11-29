@@ -1,0 +1,20 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\1\cloud-application\lecture28_pytest\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\1\cloud-application\lecture28_pytest
+plugins: anyio-4.16.0
+collecting ... collected 11 items
+
+test_demo.py::test_running_is_valid PASSED                               [  9%]
+test_demo.py::test_unknown_is_invalid PASSED                             [ 18%]
+test_demo.py::test_status[running-True] PASSED                           [ 27%]
+test_demo.py::test_status[stopped-True] PASSED                           [ 36%]
+test_demo.py::test_status[unknown-False] PASSED                          [ 45%]
+test_demo.py::test_status[-False] PASSED                                 [ 54%]
+test_demo.py::test_status[None-False] PASSED                             [ 63%]
+test_demo.py::test_status[RUNNING-False] PASSED                          [ 72%]
+test_demo.py::test_sample_status PASSED                                  [ 81%]
+test_demo.py::test_fixture_mutates_its_copy PASSED                       [ 90%]
+test_demo.py::test_fixture_is_fresh_in_next_test PASSED                  [100%]
+
+============================= 11 passed in 0.02s ==============================
