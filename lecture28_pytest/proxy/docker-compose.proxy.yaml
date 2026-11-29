@@ -1,0 +1,17 @@
+# Учебный reverse proxy (лекция 28, раздел 5).
+# Отдельный файл: основной compose.yaml проекта не меняется.
+# Подключается к сети стенда cloud-application_cloud-network и публикует только 127.0.0.1:8081.
+services:
+  proxy:
+    image: nginx:1.27-alpine
+    ports:
+      - "127.0.0.1:8081:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - cloud-network
+
+networks:
+  cloud-network:
+    external: true
+    name: cloud-application_cloud-network

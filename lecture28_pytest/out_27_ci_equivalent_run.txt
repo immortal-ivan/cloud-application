@@ -1,0 +1,38 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\1\cloud-application\lecture28_pytest\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\1\cloud-application\lecture28_pytest
+plugins: anyio-4.16.0
+collecting ... collected 22 items
+
+tests/unit/test_status_rules.py::test_running_is_valid PASSED            [  4%]
+tests/unit/test_status_rules.py::test_unknown_is_invalid PASSED          [  9%]
+tests/unit/test_status_rules.py::test_status[running-True] PASSED        [ 13%]
+tests/unit/test_status_rules.py::test_status[stopped-True] PASSED        [ 18%]
+tests/unit/test_status_rules.py::test_status[unknown-False] PASSED       [ 22%]
+tests/unit/test_status_rules.py::test_status[-False] PASSED              [ 27%]
+tests/unit/test_status_rules.py::test_status[None-False] PASSED          [ 31%]
+tests/unit/test_status_rules.py::test_status[RUNNING-False] PASSED       [ 36%]
+test_demo.py::test_running_is_valid PASSED                               [ 40%]
+test_demo.py::test_unknown_is_invalid PASSED                             [ 45%]
+test_demo.py::test_status[running-True] PASSED                           [ 50%]
+test_demo.py::test_status[stopped-True] PASSED                           [ 54%]
+test_demo.py::test_status[unknown-False] PASSED                          [ 59%]
+test_demo.py::test_status[-False] PASSED                                 [ 63%]
+test_demo.py::test_status[None-False] PASSED                             [ 68%]
+test_demo.py::test_status[RUNNING-False] PASSED                          [ 72%]
+test_demo.py::test_sample_status PASSED                                  [ 77%]
+test_demo.py::test_fixture_mutates_its_copy PASSED                       [ 81%]
+test_demo.py::test_fixture_is_fresh_in_next_test PASSED                  [ 86%]
+test_api_demo.py::test_status_api PASSED                                 [ 90%]
+test_api_demo.py::test_missing_route_returns_404 PASSED                  [ 95%]
+test_mock_demo.py::test_notification_call PASSED                         [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\1\cloud-application\lecture28_pytest\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: C:\Users\1\cloud-application\lecture28_pytest\test-results.xml -
+======================== 22 passed, 1 warning in 0.66s ========================

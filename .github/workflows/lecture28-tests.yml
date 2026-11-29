@@ -1,0 +1,34 @@
+name: Lecture 28 pytest
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lecture28_pytest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest fastapi httpx
+
+      - name: Run isolated tests (unit and demo)
+        run: python -m pytest -v --junitxml=test-results.xml tests/unit test_demo.py test_api_demo.py test_mock_demo.py
+
+      - name: Save test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-report
+          path: lecture28_pytest/test-results.xml

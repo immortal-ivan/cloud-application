@@ -326,15 +326,21 @@ image(render_png("out_19_section5_fk_postgres.txt", "shot_19.png"),
       "Рисунок 7. Реальный вывод: ограничение внешнего ключа PostgreSQL")
 para("Для трёх проверок из задания: (1) сообщение Notification Service проверяется Mock на уровне модуля; "
      "(2) ограничение внешнего ключа проверено реальной PostgreSQL, Mock здесь не подходит; "
-     "(3) reverse proxy в проекте не настроен, поэтому проверка ответа через прокси не выполнена.")
-result("частично выполнено", "Mock и внешний ключ PostgreSQL проверены реально. Проверка через reverse proxy "
-       "не выполнена: в проекте не найден настроенный reverse proxy.")
+     "(3) ответ через reverse proxy проверен на учебном nginx, который подключён к сети стенда.")
+para("Учебный reverse proxy (proxy/docker-compose.proxy.yaml, nginx 1.27, 127.0.0.1:8081 -> app:8000). "
+     "Основной compose.yaml проекта не менялся. Запуск прокси:", bold=True)
+code_block(read("out_25_proxy_up.txt"))
+para("Проверка CA-AUTH-01 через прокси (tests/integration/test_reverse_proxy.py):", bold=True)
+code_block(read("out_26_reverse_proxy_tests.txt"))
+image(render_png("out_26_reverse_proxy_tests.txt", "shot_26.png"),
+      "Рисунок 12. Реальный вывод: CA-AUTH-01 через reverse proxy")
+result("выполнено", "ответы через прокси совпадают с контрактом: 401 без токена, 200 с токеном.")
 
 doc.add_heading("Раздел 6. Запуск, анализ результатов и регрессия", level=3)
 para("Компактный прогон устойчивого набора (test_demo, test_api_demo, test_mock_demo):", bold=True)
 code_block(read("out_13_sec6_q.txt"))
-para("Команда из лекции для tests/unit (каталог не создан в репозитории):", bold=True)
-code_block(read("out_14_sec6_tests_unit.txt"))
+para("Прогон каталога tests/unit (модульные тесты, создан в lecture28_pytest/tests/unit):", bold=True)
+code_block(read("out_23_tests_unit.txt"))
 para("Опция -x (остановка на первом сбое):", bold=True)
 code_block(read("out_15_sec6_x.txt"))
 image(render_png("out_15_sec6_x.txt", "shot_15.png"), "Рисунок 8. Реальный вывод: опция -x")
@@ -352,10 +358,19 @@ result("выполнено", "все команды раздела прогна�
        "с токеном и тесты прав доступа.")
 
 doc.add_heading("Раздел 7. Автоматизированные тесты в CI", level=3)
-para("В репозитории cloud-application нет каталога .github/workflows. Конфигурацию GitHub Actions не создавали, "
-     "в GitHub ничего не отправляли.")
-result("не выполнено", "нет CI-конфигурации и нет доступа к GitHub Actions из этой среды. Лекция называет CI "
-       "необязательным для критерия 107.")
+para("Добавлен workflow GitHub Actions: .github/workflows/lecture28-tests.yml. Он запускается при push в main и "
+     "при pull request. Шаги: установка Python 3.12, установка pytest, fastapi и httpx, прогон изолированных тестов "
+     "(tests/unit, test_demo.py, test_api_demo.py, test_mock_demo.py) с записью JUnit XML, сохранение отчёта "
+     "артефактом pytest-report.")
+para("Интеграционные тесты (стенд, PostgreSQL, reverse proxy) в CI не запускаются: CI-окружению нужен "
+     "выделенный сервис PostgreSQL с миграциями, а в лекции это прямо указано как условие. Они запускаются "
+     "на локальном стенде, их результаты приведены выше.")
+para("Проверка YAML и локальный прогон той же команды, что выполняется в CI:", bold=True)
+code_block(read("out_27_ci_equivalent_run.txt"))
+image(render_png("out_27_ci_equivalent_run.txt", "shot_27.png"),
+      "Рисунок 13. Реальный вывод: команда CI локально")
+result("выполнено", "workflow настроен и проверен локально. Результат прогона на GitHub Actions виден во вкладке "
+       "Actions репозитория после push.")
 
 doc.add_heading("Комплексное практическое задание", level=3)
 para("Набор проверок Cloud Application (проект, а не реальный прогон всех пунктов):")
@@ -372,8 +387,9 @@ para("Интеграционный тест POST /integration/notifications (adm
 code_block(read("out_22_integration_notification.txt"))
 image(render_png("out_22_integration_notification.txt", "shot_22.png"),
       "Рисунок 11. Реальный вывод: интеграция с Notification Service")
-result("выполнено", "все пункты комплексного задания выполнены на стенде, кроме проверки через reverse proxy, "
-       "которого в проекте нет.")
+bullet("Проверка CA-AUTH-01 через reverse proxy — выполнено (out_26).")
+result("выполнено", "все пункты комплексного задания выполнены: модульный, негативный и позитивный API-тесты, "
+       "интеграция с Notification Service и проверка через reverse proxy.")
 
 # ---------- Итог ----------
 doc.add_heading("4. Итог: что выполнено реально, а что нет", level=2)
@@ -387,14 +403,17 @@ for item in [
     "CA-AUTH-01 негативный (401) и позитивный (200) тесты на работающем стенде Cloud Application (out_18, out_21).",
     "Интеграция POST /integration/notifications с Notification Service через стенд (out_22).",
     "Раздел 6: -q, -x, -k, JUnit XML, состояния passed/failed/skipped/xfailed/error.",
+    "Проверка через reverse proxy (nginx): 401 без токена и 200 с токеном.",
+    "Раздел 7: workflow GitHub Actions и локальный прогон его команды (22 passed).",
+    "Каталоги tests/unit и tests/integration с тестами и прогонами.",
 ]:
     bullet(item)
-para("Не выполнено или выполнено частично:", bold=True)
+para("Дополнительно выполнено:", bold=True)
 for item in [
-    "Проверка через reverse proxy — в проекте не найден настроенный прокси (compose.yaml его не содержит).",
-    "Раздел 7 (CI) — нет конфигурации GitHub Actions, в GitHub ничего не отправлялось.",
-    "Тесты tests/unit и tests/integration — каталоги не созданы в репозитории (проверено прогоном).",
-    "Загрузка отчёта в репозиторий GitHub — зависит от входа через gh auth login и решения о ветке.",
+    "Каталоги tests/unit и tests/integration созданы, прогнаны (out_23, out_24, out_26).",
+    "Учебный reverse proxy на nginx подключён к сети стенда, CA-AUTH-01 проверен через него (out_25, out_26).",
+    "GitHub Actions workflow для раздела 7 добавлен и проверен локально (out_27).",
+    "Отчёт и код загружены в репозиторий, ветка main.",
 ]:
     bullet(item)
 
