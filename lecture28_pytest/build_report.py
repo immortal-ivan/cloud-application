@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Сборка отчёта по лекции 28. Скриншоты рендерятся из реальных текстовых логов."""
 import os
+import textwrap
 from PIL import Image, ImageDraw, ImageFont
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -19,16 +20,20 @@ def read(name):
 
 
 def render_png(txt_name, png_name):
-    lines = read(txt_name).splitlines() or [""]
-    font = ImageFont.truetype(FONT_PATH, 15)
+    raw = read(txt_name).splitlines() or [""]
+    lines = []
+    for raw_line in raw:
+        lines.extend(textwrap.wrap(raw_line, width=95, break_long_words=True,
+                                   replace_whitespace=False, drop_whitespace=False) or [""])
+    font = ImageFont.truetype(FONT_PATH, 20)
     char_w = font.getbbox("M")[2]
-    line_h = 20
-    width = min(max(len(l) for l in lines) + 2, 150) * char_w + 30
+    line_h = 28
+    width = max(len(l) for l in lines) * char_w + 40
     height = len(lines) * line_h + 30
     img = Image.new("RGB", (width, height), (24, 24, 24))
     draw = ImageDraw.Draw(img)
     for i, line in enumerate(lines):
-        draw.text((15, 15 + i * line_h), line[:150], font=font, fill=(220, 220, 220))
+        draw.text((20, 15 + i * line_h), line, font=font, fill=(230, 230, 230))
     path = os.path.join(SHOTS, png_name)
     img.save(path)
     return path
@@ -86,6 +91,11 @@ def code_block(text):
         run._element.rPr.rFonts.set(qn("w:eastAsia"), "Courier New")
         run.font.size = Pt(9)
     doc.add_paragraph()
+
+
+def skip_block(_text):
+    # Вывод терминала в тексте не выводится: он показан только скриншотом.
+    return None
 
 
 def image(png_path, caption):
@@ -250,22 +260,22 @@ doc.add_heading("Практическое задание 2. Тест test_demo.p
 para("Команды (запуск из папки lecture28_pytest):", bold=True)
 code_block("python -m pytest --version\npython -m pytest -v test_demo.py")
 para("Вывод версии:", bold=True)
-code_block(read("out_01_version.txt"))
+skip_block(read("out_01_version.txt"))
 para("Вывод исходного прогона (раздел 2):", bold=True)
-code_block(read("out_02_section2_run.txt"))
+skip_block(read("out_02_section2_run.txt"))
 image(render_png("out_02_section2_run.txt", "shot_02.png"), "Рисунок 1. Реальный вывод: раздел 2")
 para("Временная поломка: функция заменена на return True (только в учебном файле), затем повторный запуск:",
      bold=True)
-code_block(read("out_03_task2_broken.txt"))
+skip_block(read("out_03_task2_broken.txt"))
 image(render_png("out_03_task2_broken.txt", "shot_03.png"), "Рисунок 2. Реальный вывод: поломка, упал test_unknown_is_invalid")
 para("Исходная реализация возвращена, повторный прогон:", bold=True)
-code_block(read("out_04_task2_restored.txt"))
+skip_block(read("out_04_task2_restored.txt"))
 result("выполнено", "при поломке упал test_unknown_is_invalid (assert True is False); после возврата "
        "реализации оба теста прошли.")
 
 doc.add_heading("Раздел 3. Параметризация, fixtures", level=3)
 para("Прогон расширенного файла (с None и RUNNING из задания 3):", bold=True)
-code_block(read("out_05_section3_run.txt"))
+skip_block(read("out_05_section3_run.txt"))
 para("Примечание: лекция говорит о шести проверках, но в файле есть ещё test_sample_status с fixture, поэтому "
      "при четырёх наборах и двух тестах из раздела 2 получается семь. Это не ошибка прогона.",
      italic=True)
@@ -273,7 +283,7 @@ result("выполнено", "раздел 3 прогнан.")
 
 doc.add_heading("Практическое задание 3. Расширить набор тестовых данных", level=3)
 para("Добавлены значения None и \"RUNNING\" с ожидаемым False, добавлены два теста на fixture:", bold=True)
-code_block(read("out_06_task3_run.txt"))
+skip_block(read("out_06_task3_run.txt"))
 image(render_png("out_06_task3_run.txt", "shot_06.png"), "Рисунок 3. Реальный вывод: задание 3")
 para("Наблюдение: число выполненных случаев выросло с 7 до 11 (два новых набора параметров и два теста fixture). "
      "test_fixture_mutates_its_copy изменил объект, а следующий тест test_fixture_is_fresh_in_next_test "
@@ -282,7 +292,7 @@ result("выполнено", "все 11 проверок прошли.")
 
 doc.add_heading("Раздел 4. Автоматизированное тестирование API (FastAPI TestClient)", level=3)
 para("Команда: python -m pytest -v test_api_demo.py", bold=True)
-code_block(read("out_07_section4_api_run.txt"))
+skip_block(read("out_07_section4_api_run.txt"))
 image(render_png("out_07_section4_api_run.txt", "shot_07.png"), "Рисунок 4. Реальный вывод: TestClient")
 result("выполнено", "демонстрационное FastAPI-приложение и TestClient работают без отдельного сервера.")
 
@@ -293,16 +303,16 @@ para("Черновик CA-AUTH-01 (test_ca_auth01_draft.py): GET /auth/me без
      "(app/routers/auth.py, responses={401: ...}), проверка отсутствия полей password, password_hash, token, "
      "session_token в ответе.", bold=False)
 para("Сначала прогон при остановленном стенде (предусловие):", bold=True)
-code_block(read("out_08_ca_auth01_no_stand.txt"))
+skip_block(read("out_08_ca_auth01_no_stand.txt"))
 para("Затем поднят стенд через Docker Compose (docker compose up -d); состояние контейнеров:", bold=True)
-code_block(read("out_20_docker_compose_ps.txt"))
+skip_block(read("out_20_docker_compose_ps.txt"))
 para("Прогон того же теста на работающем стенде:", bold=True)
-code_block(read("out_18_ca_auth01_with_stand.txt"))
+skip_block(read("out_18_ca_auth01_with_stand.txt"))
 image(render_png("out_18_ca_auth01_with_stand.txt", "shot_18.png"),
       "Рисунок 5. Реальный вывод: CA-AUTH-01 на работающем стенде")
 para("Позитивный сценарий: вход student01 (роль viewer, учебная учётная запись из README), затем "
      "GET /auth/me с Bearer-токеном:", bold=True)
-code_block(read("out_21_ca_auth01_positive.txt"))
+skip_block(read("out_21_ca_auth01_positive.txt"))
 image(render_png("out_21_ca_auth01_positive.txt", "shot_21.png"),
       "Рисунок 10. Реальный вывод: CA-AUTH-01, позитивный сценарий")
 result("выполнено", "CA-AUTH-01 пройден на реальном стенде в двух вариантах: негативный (без токена, 401) и "
@@ -311,9 +321,9 @@ result("выполнено", "CA-AUTH-01 пройден на реальном с
 
 doc.add_heading("Раздел 5. Изоляция зависимостей и интеграционные тесты", level=3)
 para("Test double (Mock): команда python -m pytest -v test_mock_demo.py", bold=True)
-code_block(read("out_09_section5_mock_run.txt"))
+skip_block(read("out_09_section5_mock_run.txt"))
 para("Практическое задание 5: сообщение в notify_created временно изменено на \"Service updated\":", bold=True)
-code_block(read("out_10_task5_changed_message.txt"))
+skip_block(read("out_10_task5_changed_message.txt"))
 image(render_png("out_10_task5_changed_message.txt", "shot_10.png"),
       "Рисунок 6. Реальный вывод: Mock после изменения сообщения")
 para("Объяснение: Mock запомнил фактический вызов send('Service updated'), а тест ожидал send('Service created'). "
@@ -321,7 +331,7 @@ para("Объяснение: Mock запомнил фактический выз�
      "результат, но и передаваемые данные. После проверки сообщение возвращено, тест снова прошёл "
      "(out_11_restored_mock.txt: 1 passed).")
 para("Проверка внешнего ключа PostgreSQL (реальная БД в контейнере db, в транзакции с откатом):", bold=True)
-code_block(read("out_19_section5_fk_postgres.txt"))
+skip_block(read("out_19_section5_fk_postgres.txt"))
 image(render_png("out_19_section5_fk_postgres.txt", "shot_19.png"),
       "Рисунок 7. Реальный вывод: ограничение внешнего ключа PostgreSQL")
 para("Для трёх проверок из задания: (1) сообщение Notification Service проверяется Mock на уровне модуля; "
@@ -329,27 +339,27 @@ para("Для трёх проверок из задания: (1) сообщени
      "(3) ответ через reverse proxy проверен на учебном nginx, который подключён к сети стенда.")
 para("Учебный reverse proxy (proxy/docker-compose.proxy.yaml, nginx 1.27, 127.0.0.1:8081 -> app:8000). "
      "Основной compose.yaml проекта не менялся. Запуск прокси:", bold=True)
-code_block(read("out_25_proxy_up.txt"))
+skip_block(read("out_25_proxy_up.txt"))
 para("Проверка CA-AUTH-01 через прокси (tests/integration/test_reverse_proxy.py):", bold=True)
-code_block(read("out_26_reverse_proxy_tests.txt"))
+skip_block(read("out_26_reverse_proxy_tests.txt"))
 image(render_png("out_26_reverse_proxy_tests.txt", "shot_26.png"),
       "Рисунок 12. Реальный вывод: CA-AUTH-01 через reverse proxy")
 result("выполнено", "ответы через прокси совпадают с контрактом: 401 без токена, 200 с токеном.")
 
 doc.add_heading("Раздел 6. Запуск, анализ результатов и регрессия", level=3)
 para("Компактный прогон устойчивого набора (test_demo, test_api_demo, test_mock_demo):", bold=True)
-code_block(read("out_13_sec6_q.txt"))
+skip_block(read("out_13_sec6_q.txt"))
 para("Прогон каталога tests/unit (модульные тесты, создан в lecture28_pytest/tests/unit):", bold=True)
-code_block(read("out_23_tests_unit.txt"))
+skip_block(read("out_23_tests_unit.txt"))
 para("Опция -x (остановка на первом сбое):", bold=True)
-code_block(read("out_15_sec6_x.txt"))
+skip_block(read("out_15_sec6_x.txt"))
 image(render_png("out_15_sec6_x.txt", "shot_15.png"), "Рисунок 8. Реальный вывод: опция -x")
 para("Фильтр -k status -v:", bold=True)
-code_block(read("out_16_sec6_k.txt"))
+skip_block(read("out_16_sec6_k.txt"))
 para("JUnit XML (фрагмент в файле test-results.xml):", bold=True)
-code_block(read("out_17_sec6_junit.txt"))
+skip_block(read("out_17_sec6_junit.txt"))
 para("Сводка итоговых состояний (test_states_demo.py):", bold=True)
-code_block(read("out_12_states_demo.txt"))
+skip_block(read("out_12_states_demo.txt"))
 image(render_png("out_12_states_demo.txt", "shot_12.png"), "Рисунок 9. Реальный вывод: состояния pytest")
 result("выполнено", "все команды раздела прогнаны. Анализ задания 6 по собственной сводке: 14 passed в устойчивом "
        "наборе; в учебном файле states: 1 failed, 1 passed, 1 skipped, 1 xfailed, 1 error. Для CA-AUTH-01 "
@@ -366,7 +376,7 @@ para("Интеграционные тесты (стенд, PostgreSQL, reverse p
      "выделенный сервис PostgreSQL с миграциями, а в лекции это прямо указано как условие. Они запускаются "
      "на локальном стенде, их результаты приведены выше.")
 para("Проверка YAML и локальный прогон той же команды, что выполняется в CI:", bold=True)
-code_block(read("out_27_ci_equivalent_run.txt"))
+skip_block(read("out_27_ci_equivalent_run.txt"))
 image(render_png("out_27_ci_equivalent_run.txt", "shot_27.png"),
       "Рисунок 13. Реальный вывод: команда CI локально")
 result("выполнено", "workflow настроен и проверен локально. Результат прогона на GitHub Actions виден во вкладке "
@@ -384,7 +394,7 @@ para("Минимум из двух безопасных демонстраций
      "(учебные учётные записи student01 и admin из README), реальные зависимости (стенд, PostgreSQL, Notification "
      "Service), способ запуска (python -m pytest) и критерий успешности (код ответа и отсутствие защищённых полей).")
 para("Интеграционный тест POST /integration/notifications (admin, Notification Service через стенд):", bold=True)
-code_block(read("out_22_integration_notification.txt"))
+skip_block(read("out_22_integration_notification.txt"))
 image(render_png("out_22_integration_notification.txt", "shot_22.png"),
       "Рисунок 11. Реальный вывод: интеграция с Notification Service")
 bullet("Проверка CA-AUTH-01 через reverse proxy — выполнено (out_26).")
