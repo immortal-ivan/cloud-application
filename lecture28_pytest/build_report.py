@@ -258,7 +258,7 @@ result("выполнено (текстом)", "три решения с обос
 
 doc.add_heading("Практическое задание 2. Тест test_demo.py", level=3)
 para("Команды (запуск из папки lecture28_pytest):", bold=True)
-code_block("python -m pytest --version\npython -m pytest -v test_demo.py")
+skip_block("python -m pytest --version\npython -m pytest -v test_demo.py")
 para("Вывод версии:", bold=True)
 skip_block(read("out_01_version.txt"))
 para("Вывод исходного прогона (раздел 2):", bold=True)
@@ -426,31 +426,6 @@ for item in [
     "Отчёт и код загружены в репозиторий, ветка main.",
 ]:
     bullet(item)
-
-# ---------- Приложение: скриншоты всех реальных логов ----------
-doc.add_page_break()
-doc.add_heading("Приложение А. Скриншоты реального вывода", level=2)
-para("Каждый скриншот отрисован программой render_png из сохранённого текстового лога прогона "
-     "(файлы out_*.txt в папке lecture28_pytest). Вручную изображения не редактировались.")
-APPENDIX = [
-    ("out_01_version.txt", "Версия pytest (раздел 2)"),
-    ("out_04_task2_restored.txt", "Задание 2: после возврата реализации"),
-    ("out_05_section3_run.txt", "Раздел 3: параметризация и fixture"),
-    ("out_08_ca_auth01_no_stand.txt", "CA-AUTH-01 до запуска стенда: ConnectError (предусловие)"),
-    ("out_09_section5_mock_run.txt", "Раздел 5: Mock, исходный прогон"),
-    ("out_11_restored_mock.txt", "Задание 5: после возврата сообщения"),
-    ("out_13_sec6_q.txt", "Раздел 6: компактный прогон (-q)"),
-    ("out_16_sec6_k.txt", "Раздел 6: фильтр -k status -v"),
-    ("out_17_sec6_junit.txt", "Раздел 6: прогон с JUnit XML"),
-    ("out_20_docker_compose_ps.txt", "Состояние контейнеров стенда (docker compose ps)"),
-    ("out_23_tests_unit.txt", "tests/unit: модульные тесты"),
-    ("out_24_tests_integration_stand.txt", "tests/integration: CA-AUTH-01 и Notification Service на стенде"),
-    ("out_25_proxy_up.txt", "Запуск учебного reverse proxy"),
-    ("out_28_github_actions_run.txt", "Результат прогона GitHub Actions (статусы шагов)"),
-]
-for idx, (txt, caption) in enumerate(APPENDIX, start=1):
-    png = render_png(txt, "app_" + txt.replace(".txt", ".png"))
-    image(png, f"Рисунок А{idx}. {caption}")
 
 out_path = os.path.join(HERE, "Отчет_Лекция28.docx")
 doc.save(out_path)
