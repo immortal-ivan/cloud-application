@@ -1,0 +1,21 @@
+### ufw status before
+Status: inactive
+Default incoming policy changed to 'deny'
+(be sure to update your rules accordingly)
+Default outgoing policy changed to 'allow'
+(be sure to update your rules accordingly)
+Rules updated
+Rules updated
+Rules updated
+Logging enabled
+### enable
+Firewall is active and enabled on system startup
+### status after
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 22/tcp                     ALLOW IN    Anywhere                   # ssh admin
+[ 2] 80/tcp                     ALLOW IN    Anywhere                   # http redirect
+[ 3] 443/tcp                    ALLOW IN    Anywhere                   # https nginx
+

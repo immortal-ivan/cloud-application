@@ -1,0 +1,40 @@
+### nginx version
+nginx version: nginx/1.24.0 (Ubuntu)
+### nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+### HTTP -> HTTPS
+http://cloudapp.test/docs code=301 location=https://cloudapp.test/docs
+### HTTPS via Nginx (CA verified)
+https://cloudapp.test/docs code=200 ssl_verify=0
+HTTP/1.1 200 OK
+https://cloudapp.test/services (no token) code=401
+### name mismatch
+https://127.0.0.1/docs code=000 exit=60
+### -k contrast only
+https://127.0.0.1/docs -k code=200
+### direct app port from LAN address
+http://192.0.2.2:8000/docs code=000
+exit=7
+### app stopped
+with app stopped https://cloudapp.test/docs code=502
+### nginx still alive:
+3
+### app restart
+after restart https://cloudapp.test/docs code=200
+### access log tail
+127.0.0.1 - - [07/Dec/2026:14:38:12 +0500] "GET /services HTTP/1.1" 401 36 "-" "curl/8.5.0"
+127.0.0.1 - - [07/Dec/2026:14:38:12 +0500] "GET /docs HTTP/1.1" 200 1016 "-" "curl/8.5.0"
+127.0.0.1 - - [07/Dec/2026:14:38:14 +0500] "GET /docs HTTP/1.1" 502 166 "-" "curl/8.5.0"
+127.0.0.1 - - [07/Dec/2026:14:38:20 +0500] "GET /docs HTTP/1.1" 200 1016 "-" "curl/8.5.0"
+### error log tail
+2026/12/07 14:37:47 [error] 2328#2328: *8 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: cloudapp.test, req
+2026/12/07 14:38:14 [error] 2328#2328: *30 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: cloudapp.test, re
+### key permissions
+total 24
+-rw-r--r-- 1 root root 1224 Dec  7 14:37 ca.crt
+-rw------- 1 root root 1704 Dec  7 14:37 ca.key
+-rw-r--r-- 1 root root   41 Dec  7 14:37 ca.srl
+-rw-r--r-- 1 root root 1306 Dec  7 14:37 server.crt
+-rw-r--r-- 1 root root 1050 Dec  7 14:37 server.csr
+-rw------- 1 root root 1704 Dec  7 14:37 server.key

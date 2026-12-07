@@ -1,0 +1,13 @@
+[ req ]
+distinguished_name = dn
+req_extensions = v3_req
+prompt = no
+[ dn ]
+CN = cloudapp.test
+O = Cloud Application Lab
+[ v3_req ]
+subjectAltName = @alt
+keyUsage = critical,digitalSignature,keyEncipherment
+extendedKeyUsage = serverAuth
+[ alt ]
+DNS.1 = cloudapp.test

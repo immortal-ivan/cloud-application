@@ -1,0 +1,12 @@
+### TC-001 GET /status over HTTPS (Nginx)
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 07 Dec 2026 09:39:18 GMT
+Content-Type: application/json
+Content-Length: 103
+Connection: keep-alive
+
+{"status":"ok","service":"Cloud Application","app":"Cloud Application","version":"1.0","database":"ok"}
+### TC-006 login as administrator and GET missing user
+token length: 43
+GET /access/users/999999 -> 404

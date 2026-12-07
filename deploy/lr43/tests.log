@@ -1,0 +1,22 @@
+### client 127.0.0.1 -> /ops/ (allowed)
+code=200
+### client 192.0.2.2 -> /ops/ (denied by Nginx)
+code=200
+### 192.0.2.2:443 (allowed by UFW)
+code=200 remote=192.0.2.2
+### 192.0.2.2:8000 direct (blocked by UFW default deny)
+code=000
+curl exit=7
+### 127.0.0.1:8000 (loopback allowed)
+code=200
+### ufw status
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 22/tcp                     ALLOW IN    Anywhere                   # ssh admin
+[ 2] 80/tcp                     ALLOW IN    Anywhere                   # http redirect
+[ 3] 443/tcp                    ALLOW IN    Anywhere                   # https nginx
+
+### app still behind nginx
+https://cloudapp.test/docs code=200
